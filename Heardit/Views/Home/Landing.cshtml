@@ -1,0 +1,225 @@
+@{
+    ViewData["Title"] = "Rate and review songs";
+
+    var demoTracks = new (string Id, string Title, string Artist, string Meta, int InitialRating, string ArtVariant, string Note)[]
+    {
+        ("midnight-transit", "Midnight Transit", "Solaris Harbor", "Single · 2026", 4, "transit", "Late-night synth pulse with a chorus that sneaks up on the second listen."),
+        ("glass-weather", "Glass Weather", "Nora & The Tape", "EP · 2025", 5, "weather", "Crisp drums, warm Rhodes, zero wasted seconds."),
+        ("late-checkout", "Late Checkout", "Dante Vale", "LP · 2026", 0, "checkout", "Slow-burn closer—tap a star to log your take.")
+    };
+}
+
+<div class="landing">
+    <section class="hero" aria-labelledby="hero-title">
+        <span class="hero__eyebrow">Music journal &amp; social feed</span>
+        <h1 class="hero__title" id="hero-title">
+            Log every track<br />
+            <span class="hero__accent">that sticks.</span>
+        </h1>
+        <p class="hero__pitch">
+            Rate and review songs, follow friends, and see what&rsquo;s trending.
+        </p>
+        <div class="hero__actions">
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Create free account</a>
+            <a class="btn btn-ghost btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+        </div>
+        <ul class="hero__meta" aria-label="Highlights">
+            <li>1&ndash;10 ratings &amp; notes</li>
+            <li>Friends-first feed</li>
+            <li>Private listen-later queue</li>
+        </ul>
+    </section>
+
+    <section class="landing-section" aria-labelledby="demo-title">
+        <div class="landing-section__head">
+            <span class="eyebrow">Try it out</span>
+            <h2 class="landing-section__title" id="demo-title">Quick-rate a few tracks</h2>
+            <p class="landing-section__sub">
+                A static preview—no account needed. Click a star or use arrow keys to see how your rating shows up in the feed.
+            </p>
+        </div>
+
+        <div class="demo-grid">
+            <div class="demo-tracks">
+                @foreach (var track in demoTracks)
+                {
+                    var hasRating = track.InitialRating > 0;
+                    <article class="demo-card" data-demo-card data-track-id="@track.Id" data-track-title="@track.Title" data-initial-rating="@track.InitialRating">
+                        <div class="demo-card__top">
+                            <span class="demo-art demo-art--@track.ArtVariant" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
+                                    @if (track.ArtVariant == "transit")
+                                    {
+                                        <circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.6" />
+                                        <circle cx="12" cy="12" r="2" fill="currentColor" />
+                                    }
+                                    else if (track.ArtVariant == "weather")
+                                    {
+                                        <rect x="4" y="10" width="2.5" height="6" rx="1.25" fill="currentColor" />
+                                        <rect x="8.5" y="6" width="2.5" height="14" rx="1.25" fill="currentColor" />
+                                        <rect x="13" y="4" width="2.5" height="16" rx="1.25" fill="currentColor" />
+                                        <rect x="17.5" y="8" width="2.5" height="10" rx="1.25" fill="currentColor" />
+                                    }
+                                    else
+                                    {
+                                        <path d="M5 17L12 6l7 11H5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                                    }
+                                </svg>
+                            </span>
+                            <div class="demo-card__meta">
+                                <h3 class="demo-card__title">@track.Title</h3>
+                                <p class="demo-card__artist">@track.Artist</p>
+                                <span class="demo-card__sub">@track.Meta</span>
+                            </div>
+                        </div>
+
+                        <div class="demo-card__rating-row">
+                            <div class="star-rating" role="group" aria-label="Rate @track.Title">
+                                @for (var s = 1; s <= 5; s++)
+                                {
+                                    var isSelected = hasRating && s <= track.InitialRating;
+                                    <button type="button"
+                                            class="star-btn @(isSelected ? "is-active" : "")"
+                                            data-star="@s"
+                                            aria-label="Rate @track.Title @s out of 5 @(s == 1 ? "star" : "stars")"
+                                            aria-pressed="@(isSelected ? "true" : "false")">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.1 6.6 20l1-6.1-4.4-4.3 6.1-.9L12 3.2z"
+                                                  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                                        </svg>
+                                    </button>
+                                }
+                            </div>
+                            <span class="demo-card__score tnum @(hasRating ? "is-rated" : "")" data-demo-readout aria-live="polite">
+                                @(hasRating ? $"{track.InitialRating} / 5" : "Not rated")
+                            </span>
+                        </div>
+                        <p class="demo-card__note" data-demo-note>@track.Note</p>
+                    </article>
+                }
+            </div>
+
+            <aside class="demo-feed" aria-label="Sample review feed preview">
+                <div class="demo-feed__head">
+                    <span class="demo-feed__label">Sample feed</span>
+                    <span class="demo-feed__badge" data-demo-status aria-live="polite">Live preview</span>
+                </div>
+
+                <article class="review demo-review" data-demo-review="midnight-transit">
+                    <div class="review__head">
+                        <div class="score score--chip demo-review__score">
+                            <span class="score__value" data-demo-review-score>4</span><span class="score__scale">/5</span>
+                        </div>
+                        <div class="review__meta">
+                            <span class="review__song">Midnight Transit</span>
+                            <span class="review__by">
+                                by <span class="review__author"><span class="avatar avatar--xxs avatar--brand" aria-hidden="true">Y</span>you</span>
+                                <span class="review__time">&middot; preview</span>
+                            </span>
+                        </div>
+                    </div>
+                    <p class="review__body" data-demo-review-body>Late-night synth pulse with a chorus that sneaks up on the second listen.</p>
+                    <div class="review__foot">
+                        <button type="button" class="like" data-demo-like aria-pressed="false" aria-label="Like sample review for Midnight Transit">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                                <path d="M12 20.5 4.2 13a4.8 4.8 0 0 1 6.8-6.8l1 1 1-1A4.8 4.8 0 0 1 19.8 13z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                            </svg>
+                            <span class="like__count tnum" data-demo-like-count>12</span>
+                            <span class="visually-hidden">likes</span>
+                        </button>
+                    </div>
+                </article>
+
+                <article class="review demo-review">
+                    <div class="review__head">
+                        <div class="score score--chip demo-review__score">
+                            <span class="score__value">9</span><span class="score__scale">/10</span>
+                        </div>
+                        <div class="review__meta">
+                            <span class="review__song">Glass Weather</span>
+                            <span class="review__by">
+                                by <span class="review__author"><span class="avatar avatar--xxs avatar--brand" aria-hidden="true">M</span>maya</span>
+                                <span class="review__time">&middot; 2h ago</span>
+                            </span>
+                        </div>
+                    </div>
+                    <p class="review__body">Been on repeat all week. The bridge opens right up on good headphones.</p>
+                    <div class="review__foot">
+                        <button type="button" class="like is-liked" data-demo-like aria-pressed="true" aria-label="Unlike sample review for Glass Weather">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                                <path d="M12 20.5 4.2 13a4.8 4.8 0 0 1 6.8-6.8l1 1 1-1A4.8 4.8 0 0 1 19.8 13z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                            </svg>
+                            <span class="like__count tnum" data-demo-like-count>24</span>
+                            <span class="visually-hidden">likes</span>
+                        </button>
+                    </div>
+                </article>
+            </aside>
+        </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="features-title">
+        <div class="landing-section__head">
+            <span class="eyebrow">Built for listeners</span>
+            <h2 class="landing-section__title" id="features-title">Everything you need, nothing loud</h2>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-card">
+                <span class="feature-card__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M12 3.5l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8L12 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <h3 class="feature-card__title">Rate &amp; review</h3>
+                <p class="feature-card__text">Score any track 1&ndash;10 and write down what hit. Re-review anytime to update your take.</p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-card__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <circle cx="9" cy="8.5" r="3" stroke="currentColor" stroke-width="1.8" />
+                        <path d="M3.5 18.5c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M16.5 9.5a2.5 2.5 0 1 1 0 5M19 18.5c-.4-1.8-1.4-3-2.9-3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                </span>
+                <h3 class="feature-card__title">Follow friends</h3>
+                <p class="feature-card__text">Keep up with people whose taste you trust in a quiet, chronological reviews feed.</p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-card__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M4 16l5-5 4 4 7-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M15 7h5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <h3 class="feature-card__title">See what&rsquo;s trending</h3>
+                <p class="feature-card__text">Spot the songs picking up the most reviews and likes this week, alongside new releases.</p>
+            </article>
+
+            <article class="feature-card">
+                <span class="feature-card__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M6 4.5h12v15l-6-4.2-6 4.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <h3 class="feature-card__title">Listen-later queue</h3>
+                <p class="feature-card__text">Save tracks from any card straight into your private queue so recommendations never get lost.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="landing-cta" aria-labelledby="cta-title">
+        <h2 class="landing-cta__title" id="cta-title">Start logging what you hear.</h2>
+        <p class="landing-cta__sub">Free account. Takes less than a minute.</p>
+        <div class="hero__actions">
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Sign up free</a>
+            <a class="btn btn-ghost btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/landing.js" asp-append-version="true"></script>
+}
