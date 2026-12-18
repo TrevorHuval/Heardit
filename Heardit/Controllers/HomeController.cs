@@ -34,10 +34,18 @@ namespace Heardit.Controllers
             _listenLater = listenLater;
         }
 
+        // Anonymous visitors get the public marketing landing page; signed-in listeners
+        // go straight to their feed. No Spotify or database calls run for anonymous requests.
         // The dashboard may call Spotify on a new-releases cache miss, so it shares that limiter.
+        [AllowAnonymous]
         [EnableRateLimiting("spotify")]
         public async Task<IActionResult> Index(string? tab)
         {
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return View("Landing");
+            }
+
             // The homepage used to be two tabs; keep old links and bookmarks landing somewhere sensible.
             if (string.Equals(tab, "following", StringComparison.OrdinalIgnoreCase))
             {
