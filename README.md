@@ -14,7 +14,7 @@ latest reviews from everyone. Like a review from anywhere it appears. Save track
 from the track page. Profiles carry a bio, up to four favorite tracks, and everything the person
 has reviewed. Search matches usernames as well as tracks, so it doubles as the way to find people.
 
-Every page is behind a login. There is no anonymous view.
+Signed-out visitors get a landing page with a small demo. Everything else is behind a login.
 
 ## stack
 
@@ -137,7 +137,7 @@ the optional sub-path setup, and running behind a TLS-terminating reverse proxy.
   results by each lead artist's popularity (`GET /artists`), then reads lead tracks with
   `GET /albums`. If the artist lookup disappears the feed keeps working, just unranked; if the shelf
   empties out or fills with obscure releases, that is the first place to look.
-- **An account is required for everything** — no public profiles, no shareable review links.
+- **An account is required for everything past the landing page** — no public profiles, no shareable review links.
 - **Favorites cannot be reordered.** Removing one frees its slot and the next favorite fills it.
 - **The listen-later queue is private** and has no way to share or export it.
 - Sorting a song page's reviews sorts within the page you are on, not across all of them.

@@ -86,11 +86,16 @@ public class LandingPageTests
         await view.View.RenderAsync(new ViewContext(action, view.View, data, tempData, writer, new HtmlHelperOptions()));
         var html = WebUtility.HtmlDecode(writer.ToString());
 
-        Assert.Contains("Log every track", html);
+        Assert.Contains("Rate the songs you play.", html);
         Assert.Contains($"href=\"{pathBase}/Identity/Account/Register\"", html);
         Assert.Contains($"href=\"{pathBase}/Identity/Account/Login\"", html);
         Assert.Contains($"src=\"{pathBase}/js/landing.js", html);
-        Assert.Contains("aria-label=\"Rate Midnight Transit 1 out of 5 star\"", html);
+        // The demo uses the app's own 1-10 meter, not a second rating scale.
+        Assert.Contains("js-rating-meter", html);
+        Assert.Contains("aria-valuemax=\"10\"", html);
+        Assert.DoesNotContain("out of 5", html);
+        // Search needs an account, so it is not offered to signed-out visitors.
+        Assert.DoesNotContain("id=\"searchInput\"", html);
         Assert.DoesNotContain("onclick=", html, StringComparison.OrdinalIgnoreCase);
 
         await app.StopAsync();

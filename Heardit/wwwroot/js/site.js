@@ -49,6 +49,7 @@
             meter.setAttribute('aria-valuetext', v > 0 ? (v + ' out of 10') : 'Not rated');
             if (submit) submit.disabled = v < 1;
             paint(v);
+            input.dispatchEvent(new Event('change')); // hidden inputs never fire their own
         }
 
         function fromClientX(clientX) {
