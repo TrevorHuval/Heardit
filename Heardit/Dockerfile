@@ -13,7 +13,7 @@ COPY . .
 RUN dotnet publish Heardit.csproj -c Release -o /app/publish /p:UseAppHost=false
 
 # --- Runtime stage: slim ASP.NET image, non-root ---
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 
 # Kestrel listens on 8080 (plain HTTP); TLS is terminated by the reverse proxy in front.
